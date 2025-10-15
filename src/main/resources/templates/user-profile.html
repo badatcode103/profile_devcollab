@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>User Profile</title>
+    <link rel="stylesheet" th:href="@{/css/layout.css}">
+    <link rel="stylesheet" th:href="@{/css/profile.css}">
+</head>
+<body>
+
+<!-- Main Header -->
+<header class="main-header">
+    <div class="header-logo">
+        <a th:href="@{/}"><img th:src="@{/css/image/logo.png}" alt="Project Logo"></a>
+    </div>
+    <div class="header-search">
+        <input type="search" placeholder="Search...">
+    </div>
+    <div class="header-user-actions">
+        <div class="notification-bell">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+        </div>
+        <div class="user-avatar-small">
+            <img id="header-user-avatar" src="" alt="User Avatar">
+        </div>
+    </div>
+</header>
+
+<!-- Page Body -->
+<div class="page-body">
+    <!-- Sidebar -->
+    <aside class="main-sidebar">
+        <ul class="sidebar-nav">
+            <li><a href="#">Dashboard</a></li>
+            <li><a href="#">Projects</a></li>
+            <li><a href="#">My Tasks</a></li>
+            <li><a href="#">Teams</a></li>
+            <li><a href="#">Settings</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div id="error-message" style="display: none;"></div>
+
+        <div id="user-data" class="profile-content">
+            <!-- Left Column: User Info -->
+            <div class="profile-info-left">
+                <div class="profile-avatar-large">
+                    <img id="profile-avatar-large-img" src="" alt="User Avatar">
+                </div>
+                <h1 id="user-name" class="loading">Loading...</h1>
+                <p id="user-bio" class="loading">Loading bio...</p>
+                <!-- Changed button to a link -->
+                <a id="manage-account-link" href="#" class="manage-account-btn">Manage Account</a>
+                <div class="profile-details">
+                    <p><strong>Email:</strong> <span id="user-email" class="loading">...</span></p>
+                    <p><strong>Skills:</strong> <span id="user-skills" class="loading">...</span></p>
+                </div>
+            </div>
+
+            <!-- Right Column: Activities -->
+            <div class="profile-activities-right">
+                <div class="section">
+                    <h2>Assigned Projects</h2>
+                    <ul id="project-list" class="project-list"><li class="loading">Loading projects...</li></ul>
+                </div>
+                <div class="section">
+                    <h2>Assigned Tasks</h2>
+                    <ul id="task-list" class="task-list"><li class="loading">Loading tasks...</li></ul>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+
+    const userId = /*[[${userId}]]*/ 'default';
+
+    // Set the manage account link URL as soon as the page loads
+    if (userId && userId !== 'default') {
+        document.getElementById('manage-account-link').href = `/users/${userId}/edit`;
+    }
+
+    async function fetchUserProfile(id) {
+        const userDataContainer = document.getElementById('user-data');
+        const errorMessageContainer = document.getElementById('error-message');
+
+        try {
+            const response = await fetch(`/api/users/${id}/profile`);
+            if (!response.ok) throw new Error(`User not found (status: ${response.status})`);
+
+            const userProfile = await response.json();
+
+            const avatarUrl = userProfile.avatarUrl || '/css/image/logo.png';
+            document.getElementById('header-user-avatar').src = avatarUrl;
+            document.getElementById('profile-avatar-large-img').src = avatarUrl;
+
+            document.getElementById('user-name').textContent = userProfile.name || 'N/A';
+            document.getElementById('user-bio').textContent = userProfile.bio || 'No bio provided.';
+            document.getElementById('user-email').textContent = userProfile.email || 'N/A';
+            document.getElementById('user-skills').textContent = userProfile.skills || 'No skills listed.';
+
+            const projectList = document.getElementById('project-list');
+            projectList.innerHTML = '';
+            if (userProfile.assignedProjects && userProfile.assignedProjects.length > 0) {
+                userProfile.assignedProjects.forEach(project => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong>${project.projectName}</strong> (Role: ${project.userRoleInProject})`;
+                    projectList.appendChild(li);
+                });
+            } else {
+                projectList.innerHTML = '<li>No projects assigned.</li>';
+            }
+
+            const taskList = document.getElementById('task-list');
+            taskList.innerHTML = '';
+            if (userProfile.assignedTasks && userProfile.assignedTasks.length > 0) {
+                userProfile.assignedTasks.forEach(task => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong>${task.taskTitle}</strong> in project <em>${task.projectName}</em> (Status: ${task.status})`;
+                    taskList.appendChild(li);
+                });
+            } else {
+                taskList.innerHTML = '<li>No tasks assigned.</li>';
+            }
+
+        } catch (error) {
+            userDataContainer.style.display = 'none';
+            errorMessageContainer.textContent = `Error: Could not load user profile. ${error.message}`;
+            errorMessageContainer.style.display = 'block';
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (userId && userId !== 'default') {
+            fetchUserProfile(userId);
+        } else {
+            document.getElementById('error-message').textContent = 'Error: User ID not provided.';
+            document.getElementById('error-message').style.display = 'block';
+        }
+    });
+
+    /*]]>*/
+</script>
+
+</body>
+</html>

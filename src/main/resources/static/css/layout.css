@@ -1,0 +1,69 @@
+/* General Body */
+body {
+    margin: 0;
+    background-color: #f4f4f9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Main Header Styles */
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 40px;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e0e0e0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.header-logo img { height: 40px; }
+.header-search { flex-grow: 1; margin: 0 40px; max-width: 500px; }
+.header-search input { width: 100%; padding: 10px 15px; border: 1px solid #ccc; border-radius: 20px; font-size: 16px; }
+.header-user-actions { display: flex; align-items: center; gap: 25px; }
+.notification-bell svg { width: 24px; height: 24px; fill: #555; cursor: pointer; }
+.user-avatar-small img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid #f0f0f0; }
+
+/* Page Body Layout (Sidebar + Main Content) */
+.page-body {
+    display: flex;
+}
+
+/* Main Sidebar */
+.main-sidebar {
+    width: 240px;
+    flex-shrink: 0; /* Prevents sidebar from shrinking */
+    background-color: #fff;
+    border-right: 1px solid #e0e0e0;
+    height: calc(100vh - 61px); /* Full height minus header */
+    padding: 20px;
+}
+
+.sidebar-nav {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.sidebar-nav li a {
+    display: block;
+    padding: 12px 15px;
+    text-decoration: none;
+    color: #333;
+    border-radius: 6px;
+    font-weight: 500;
+}
+
+.sidebar-nav li a:hover {
+    background-color: #f0f0f0;
+}
+
+/* Main Content Area */
+.main-content {
+    flex-grow: 1; /* Takes up remaining space */
+    padding: 40px;
+    overflow-y: auto; /* Allows scrolling if content is long */
+    height: calc(100vh - 61px);
+}
